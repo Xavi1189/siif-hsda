@@ -15,7 +15,7 @@ export type DatosFormulario = Record<string, string | boolean | null>;
 
 const VACIO: DatosFormulario = {
   clave: '', tipo: 'medicamento', descripcion: '', nombre_generico: '', nombre_comercial: '', concentracion: '', forma_farmaceutica: '',
-  unidad_minima: '', laboratorio: '', registro_sanitario: '', grupo_terapeutico: '',
+  unidad_minima: '', laboratorio: '', grupo_terapeutico: '',
   cuadro_basico: false, costo_unitario: '0', requiere_lote: true, requiere_caducidad: true, estatus: 'activo',
 };
 
@@ -105,7 +105,6 @@ export function FormularioProducto({ id, inicial, editable, unidadesEnUso = [] }
       <fieldset className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4" disabled={!editable || pendiente}>
         <legend className="rotulo mb-2">Origen y cuadro básico</legend>
         {txt('laboratorio', 'Laboratorio / fabricante')}
-        {txt('registro_sanitario', 'Registro sanitario')}
         <div>
           <label htmlFor="p-grupo_terapeutico" className="etiqueta-campo">Grupo terapéutico</label>
           <select id="p-grupo_terapeutico" className="campo" value={String(d.grupo_terapeutico ?? '')} disabled={!editable}

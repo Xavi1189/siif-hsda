@@ -93,7 +93,7 @@ export interface ProductoDetalle {
 export async function obtenerProducto(tx: Tx, id: number): Promise<ProductoDetalle | null> {
   const pr = (await tx.query<ProductoDetalle['producto']>(
     `SELECT id, clave, tipo, descripcion, nombre_generico, nombre_comercial, concentracion, forma_farmaceutica,
-            unidad_minima, laboratorio, registro_sanitario, grupo_terapeutico, cuadro_basico,
+            unidad_minima, laboratorio, grupo_terapeutico, cuadro_basico,
             costo_unitario::text, controlado, grupo_controlado, requiere_lote, requiere_caducidad, estatus, origen, creado, actualizado
        FROM productos WHERE id = $1`, [id])).rows[0];
   if (!pr) return null;
@@ -141,7 +141,7 @@ export const esquemaProducto = z.object({
   nombre_generico: texto(150), nombre_comercial: texto(150), concentracion: texto(80),
   forma_farmaceutica: texto(80),
   unidad_minima: z.string().trim().min(2, 'Indica la unidad mínima dispensable (ampolleta, tableta, pieza…).').max(30).transform((s) => s.toUpperCase()),
-  laboratorio: texto(120), registro_sanitario: texto(60), grupo_terapeutico: texto(120),
+  laboratorio: texto(120), grupo_terapeutico: texto(120),
   cuadro_basico: z.coerce.boolean(),
   costo_unitario: z.coerce.number({ invalid_type_error: 'El costo debe ser un número.' }).min(0, 'El costo no puede ser negativo.').max(10_000_000),
   requiere_lote: z.coerce.boolean(),
@@ -151,7 +151,7 @@ export const esquemaProducto = z.object({
 export type DatosProducto = z.infer<typeof esquemaProducto>;
 
 const CAMPOS = ['clave', 'tipo', 'descripcion', 'nombre_generico', 'nombre_comercial', 'concentracion', 'forma_farmaceutica',
-  'unidad_minima', 'laboratorio', 'registro_sanitario', 'grupo_terapeutico', 'cuadro_basico', 'costo_unitario',
+  'unidad_minima', 'laboratorio', 'grupo_terapeutico', 'cuadro_basico', 'costo_unitario',
   'requiere_lote', 'requiere_caducidad', 'estatus'] as const;
 
 export async function guardarProducto(tx: Tx, a: Actor, entrada: unknown, id?: number): Promise<number> {
