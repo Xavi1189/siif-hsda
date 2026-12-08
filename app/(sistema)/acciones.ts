@@ -8,7 +8,7 @@ import {
   agregarPresentacion, buscarPorCodigo, cambiarControlado, cambiarEtiqueta, desactivarCodigo, desactivarPresentacion, guardarParametrosArea,
   guardarProducto, sugerirProductos, verificarCodigo, vincularCodigo, ErrorNegocio, type ResultadoLectura,
 } from '@/lib/catalogo';
-import { asignarGruposTerapeuticos, importarCatalogoSiho, type CorteSiho, type GruposPorClave, type ResumenImportacion } from '@/lib/siho';
+import { asignarGruposTerapeuticos, combinarCortes, importarCatalogoSiho, type CorteSiho, type GruposPorClave, type ResumenImportacion } from '@/lib/siho';
 import { cambiarRolEstado, crearUsuario, restablecerContrasena } from '@/lib/usuarios';
 import { auditar } from '@/lib/auditoria';
 
@@ -78,10 +78,14 @@ export async function desactivarCodigoAccion(productoId: number, codigoId: numbe
 export async function importarSihoAccion(): Promise<Resultado<ResumenImportacion & { gruposAsignados: number }>> {
   // Los archivos se importan dinámicamente para que queden empaquetados en la función de Vercel
   const r = await accion('catalogo.importar', async (tx, a) => {
-    const corte = (await import('@/data/siho-catalogo-2026-10-15.json')).default as unknown as CorteSiho;
-    const grupos = (await import('@/data/grupos-terapeuticos-2026-10-15.json')).default as unknown as GruposPorClave;
-    const resumen = await importarCatalogoSiho(tx, a, corte);
-    return { ...resumen, gruposAsignados: await asignarGruposTerapeuticos(tx, a, grupos) };
+    // Cortes del SIHO: 15/10/2026 (inicial) y 08/12/2026 (agrega claves nuevas y actualiza localizaciones)
+    const oct = (await import('@/data/siho-catalogo-2026-10-15.json')).default as unknown as CorteSiho;
+    const dic = (await import('@/data/siho-catalogo-2026-12-08.json')).default as unknown as CorteSiho;
+    const gOct = (await import('@/data/grupos-terapeuticos-2026-10-15.json')).default as unknown as GruposPorClave;
+    const gDic = (await import('@/data/grupos-terapeuticos-2026-12-08.json')).default as unknown as GruposPorClave;
+    const resumen = await importarCatalogoSiho(tx, a, combinarCortes(oct, dic));
+    const gruposAsignados = (await asignarGruposTerapeuticos(tx, a, gOct)) + (await asignarGruposTerapeuticos(tx, a, gDic));
+    return { ...resumen, gruposAsignados };
   });
   revalidatePath('/', 'layout');
   return r;

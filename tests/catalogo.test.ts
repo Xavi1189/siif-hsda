@@ -6,7 +6,7 @@ import {
   agregarPresentacion, buscarPorCodigo, buscarProductos, desactivarPresentacion, cambiarControlado, cambiarEtiqueta, desactivarCodigo, guardarParametrosArea,
   guardarProducto, obtenerProducto, verificarCodigo, vincularCodigo, type Actor,
 } from '@/lib/catalogo';
-import { asignarGruposTerapeuticos, importarCatalogoSiho, type CorteSiho, type GruposPorClave } from '@/lib/siho';
+import { asignarGruposTerapeuticos, combinarCortes, importarCatalogoSiho, type CorteSiho, type GruposPorClave } from '@/lib/siho';
 import { tienePermiso, ROLES } from '@/lib/permisos';
 
 let db: Db;
@@ -45,6 +45,30 @@ describe('importación del SIHO', () => {
   });
   it('no carga existencias (el inventario inicial sale del conteo físico)', async () => {
     expect((await db.query('SELECT 1 FROM existencias')).rows).toHaveLength(0);
+  });
+  it('combina el corte de diciembre: 62 claves nuevas, sin perder localizaciones del corte anterior', () => {
+    const dic: CorteSiho = JSON.parse(fs.readFileSync('data/siho-catalogo-2026-12-08.json', 'utf8'));
+    const c = combinarCortes(corte, dic);
+    const claves = (k: CorteSiho) => new Set(Object.values(k.areas).flatMap((x) => x.items.map((i) => i[0])));
+    expect(claves(c).size).toBe(826 + 62);
+    // Una clave presente en ambos cortes toma la localización de diciembre
+    const loc = (k: CorteSiho, area: string, cl: string) => k.areas[area].items.find((i) => i[0] === cl)?.[7];
+    expect(loc(c, 'HOSP', '1010100100')).toBe(loc(dic, 'HOSP', '1010100100'));
+    expect(c.areas.HOSP.items.filter((i) => i[0] === '1010100100')).toHaveLength(1);
+    // Los grupos propuestos solo cubren claves nuevas de diciembre
+    const g: GruposPorClave = JSON.parse(fs.readFileSync('data/grupos-terapeuticos-2026-12-08.json', 'utf8'));
+    for (const k of Object.keys(g.claves)) expect(claves(corte).has(k)).toBe(false);
+  });
+  it('importar ambos cortes agrega solo las 62 claves nuevas y es idempotente', async () => {
+    const dic: CorteSiho = JSON.parse(fs.readFileSync('data/siho-catalogo-2026-12-08.json', 'utf8'));
+    // Dentro de una transacción que se revierte, para no alterar las pruebas siguientes
+    await expect(db.tx(async (tx) => {
+      expect((await importarCatalogoSiho(tx, admin, combinarCortes(corte, dic))).productosNuevos).toBe(62);
+      expect((await importarCatalogoSiho(tx, admin, combinarCortes(corte, dic))).productosNuevos).toBe(0);
+      const p = (await tx.query<{ unidad_minima: string }>(`SELECT unidad_minima FROM productos WHERE clave = '1010412771'`)).rows[0];
+      expect(p.unidad_minima).toBe('AMPULA');
+      throw new Error('revertir');
+    })).rejects.toThrow('revertir');
   });
   it('solo administrador o Responsable Sanitario importan', async () => {
     await expect(importarCatalogoSiho(db, encargado, corte)).rejects.toThrow(/permiso/);

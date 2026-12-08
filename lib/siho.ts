@@ -79,6 +79,21 @@ export async function importarCatalogoSiho(tx: Tx, a: Actor, corte: CorteSiho): 
   return r;
 }
 
+/**
+ * Une dos cortes: el nuevo manda; del anterior solo quedan los renglones (clave, área) que el nuevo no trae
+ * (claves sin existencia en esa farmacia el día del corte nuevo), para no perder su localización.
+ */
+export function combinarCortes(anterior: CorteSiho, nuevo: CorteSiho): CorteSiho {
+  const areas: CorteSiho['areas'] = {};
+  for (const area of new Set([...Object.keys(anterior.areas), ...Object.keys(nuevo.areas)])) {
+    const n = nuevo.areas[area], v = anterior.areas[area];
+    const enNuevo = new Set((n?.items ?? []).map((i) => i[0]));
+    const items = [...(n?.items ?? []), ...(v?.items ?? []).filter((i) => !enNuevo.has(i[0]))];
+    areas[area] = { etiqueta: (n ?? v)!.etiqueta, archivo: (n ?? v)!.archivo, total: items.length, items };
+  }
+  return { fuente: nuevo.fuente, fecha_corte: nuevo.fecha_corte, areas };
+}
+
 // ---------------------------------------------------------------------------
 // Grupos terapéuticos (Compendio Nacional de Insumos para la Salud)
 // ---------------------------------------------------------------------------

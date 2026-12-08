@@ -39,7 +39,7 @@ Documentos relacionados: [`docs/ARQUITECTURA.md`](docs/ARQUITECTURA.md) (arquite
 | Grupo terapéutico (Compendio Nacional) asignado a las 826 claves desde el archivo de la farmacia; filtro por grupo | ✅ |
 | Controlados (marca y grupo I/II/III, con permiso especial) | ✅ |
 | Parámetros por área: mínimo, máximo, punto de reorden, stock de seguridad, tiempo de entrega | ✅ |
-| Importación del catálogo del SIHO (corte 15/10/2026: 826 productos, 1,090 registros producto-área) | ✅ |
+| Importación del catálogo del SIHO (cortes 15/10/2026 y 08/12/2026: 888 productos) | ✅ |
 | Lector de códigos: escaneo global, GS1 (lote/caducidad), anti-duplicados, sonido, vinculación, pantalla de prueba e instrucciones | ✅ |
 | Kárdex inmutable, existencias sin negativos, lotes únicos, idempotencia (reglas en la base de datos) | ✅ base lista |
 | Entradas, salidas, recepciones, transferencias, caducidades | Fase 3 |
@@ -117,7 +117,7 @@ Nunca se guardan credenciales en el código ni en el repositorio (`.env*` está 
 ## 7. Pruebas
 
 ```bash
-npm test          # 68 pruebas sobre PostgreSQL real (PGlite), sin configurar nada
+npm test          # 70 pruebas sobre PostgreSQL real (PGlite), sin configurar nada
 npm run typecheck
 npm run build
 ```

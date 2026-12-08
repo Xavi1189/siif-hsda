@@ -62,7 +62,7 @@ export function ImportarSiho({ productos, puede }: { productos: number; puede: b
   const [resumen, setResumen] = useState<string | null>(null);
   return (
     <div className="flex flex-col gap-3">
-      <p className="text-[14px] text-tenue">Corte del reporte <em>Existencias</em> del SIHO del 15/10/2026: 826 productos únicos (404 registros de Urgencias y 686 de la Farmacia Hospitalaria). Importa clave, descripción, unidad mínima, contenido por caja, costo, localización y grupo terapéutico (archivo de grupos de la farmacia; solo llena los productos que no lo tengan). <strong className="text-tinta">No carga existencias</strong>: el inventario inicial saldrá del conteo físico.</p>
+      <p className="text-[14px] text-tenue">Cortes del reporte <em>Existencias</em> del SIHO del 15/10/2026 (826 productos) y del 08/12/2026 (62 claves nuevas; 650 registros de la Farmacia Hospitalaria y 386 de Urgencias). Solo agrega lo que falta y actualiza la localización. Importa clave, descripción, unidad mínima, contenido por caja, costo, localización y grupo terapéutico (archivo de grupos de la farmacia; solo llena los productos que no lo tengan). <strong className="text-tinta">No carga existencias</strong>: el inventario inicial saldrá del conteo físico.</p>
       {estado && <Aviso tono={estado.tono}>{estado.texto}</Aviso>}
       {resumen && <Aviso tono="exito">{resumen}</Aviso>}
       <div className="flex flex-wrap items-center gap-3">
