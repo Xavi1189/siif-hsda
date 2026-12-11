@@ -13,7 +13,6 @@ const MODULOS: Record<string, { titulo: string; fase: number; resumen: string; f
   caducidades: { titulo: 'Caducidades', fase: 3, resumen: 'Tablero de vencidos y próximos a caducar.', funciones: ['Rangos configurables (30, 60, 90, 180 días)', 'Bloqueo de surtido de lotes vencidos', 'Reportes de retiro, cuarentena, devolución o disposición'] },
   controlados: { titulo: 'Controlados', fase: 4, resumen: 'Control auxiliar por unidad dispensable real.', funciones: ['Movimientos por ampolleta o pieza, lote, usuario, motivo y destino', 'Conciliaciones y alertas de discrepancia', 'Acceso restringido', 'No sustituye libros oficiales, recetas ni requisitos de COFEPRIS'] },
   'cadena-fria': { titulo: 'Cadena fría', fase: 4, resumen: 'Registro de temperaturas por refrigerador.', funciones: ['Rangos configurados por ubicación según ficha técnica y política institucional', 'Excursiones con acción correctiva y evidencia'] },
-  reabastecimiento: { titulo: 'Reabastecimiento', fase: 4, resumen: 'Alertas de punto de reorden y sugerencia de compra.', funciones: ['Consumo, existencia, pedidos pendientes, tiempo de entrega y stock de seguridad', 'Productos en riesgo de desabasto', 'Sin compras automáticas: siempre con autorización'] },
   reportes: { titulo: 'Reportes', fase: 5, resumen: 'Reportes y exportaciones institucionales.', funciones: ['Existencias, kárdex por producto y lote, entradas y salidas', 'Caducidades, controlados, LASA y alto riesgo', 'Excel/CSV y PDF con encabezado, filtros y responsables', 'Totales que cuadran con el kárdex'] },
 };
 

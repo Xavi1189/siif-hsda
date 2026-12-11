@@ -41,6 +41,7 @@ Documentos relacionados: [`docs/ARQUITECTURA.md`](docs/ARQUITECTURA.md) (arquite
 | Parámetros por área: mínimo, máximo, punto de reorden, stock de seguridad, tiempo de entrega | ✅ |
 | Importación del catálogo del SIHO (cortes 15/10/2026 y 08/12/2026: 888 productos) | ✅ |
 | Lector de códigos: escaneo global, GS1 (lote/caducidad), anti-duplicados, sonido, vinculación, pantalla de prueba e instrucciones | ✅ |
+| Reabastecimiento: mínimo, punto de reorden y máximo calculados con el consumo histórico (jun-2025 a dic-2026) contra la existencia del momento; semáforo, sugerido a pedir, filtros por controlado/LASA/alto riesgo/cadena fría, CSV y endpoint `GET /api/reabastecimiento` (requiere sesión) | ✅ |
 | Kárdex inmutable, existencias sin negativos, lotes únicos, idempotencia (reglas en la base de datos) | ✅ base lista |
 | Entradas, salidas, recepciones, transferencias, caducidades | Fase 3 |
 | Inventario físico, controlados, cadena fría, reabastecimiento, dashboard de existencias | Fase 4 |
@@ -101,6 +102,7 @@ Recomendado:
 3. **Catálogo:** marca controlados (con su grupo) y asigna etiquetas LASA, alto riesgo y cadena fría.
 4. **Lector de códigos → Probar lector:** escanea la etiqueta de prueba para confirmar la configuración de la pistola.
 5. **Lector → Escanear:** escanea cajas para vincular sus códigos con la clave correspondiente.
+6. **Configuración → Consumo para reabastecimiento → Importar.** Carga el consumo histórico del archivo de máximos y mínimos de la farmacia. Mientras un producto no tenga movimientos en el kárdex, Reabastecimiento usa la existencia de ese archivo (marcada *ref.*); con su primer movimiento pasa a la existencia real del SIIF.
 
 ## 6. Variables de entorno
 
@@ -157,7 +159,7 @@ Todo lo marcado ✅ en la sección 1.
 
 ### Pendiente (siguientes fases)
 - **Fase 3:** funciones transaccionales de entrada, salida, recepción contra factura, transferencias (solicitud → autorización → envío → recepción), FEFO con advertencias, bloqueo de lotes vencidos o en cuarentena, tablero de caducidades, reversas.
-- **Fase 4:** inventario físico con doble conteo y ajuste autorizado de aplicación única, cuadre contra cortes del SIHO, módulo de controlados, cadena fría, reabastecimiento, indicadores de existencias.
+- **Fase 4:** inventario físico con doble conteo y ajuste autorizado de aplicación única, cuadre contra cortes del SIHO, módulo de controlados, cadena fría, pedidos pendientes en reabastecimiento, indicadores de existencias.
 - **Fase 5:** reportes PDF/Excel, kárdex por producto y lote, pruebas de carga y concurrencia contra Neon, revisión de seguridad, endurecimiento de despliegue.
 - Restricción de usuarios por área (la tabla `usuario_areas` ya existe; falta la interfaz).
 - Edición de etiquetas institucionales personalizadas.

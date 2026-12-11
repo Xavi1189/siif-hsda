@@ -8,6 +8,7 @@ import {
   agregarPresentacion, buscarPorCodigo, cambiarControlado, cambiarEtiqueta, desactivarCodigo, desactivarPresentacion, guardarParametrosArea,
   guardarProducto, sugerirProductos, verificarCodigo, vincularCodigo, ErrorNegocio, type ResultadoLectura,
 } from '@/lib/catalogo';
+import { importarConsumo, type ArchivoConsumo, type ResumenConsumo } from '@/lib/reabastecimiento';
 import { asignarGruposTerapeuticos, combinarCortes, importarCatalogoSiho, type CorteSiho, type GruposPorClave, type ResumenImportacion } from '@/lib/siho';
 import { cambiarRolEstado, crearUsuario, restablecerContrasena } from '@/lib/usuarios';
 import { auditar } from '@/lib/auditoria';
@@ -88,6 +89,17 @@ export async function importarSihoAccion(): Promise<Resultado<ResumenImportacion
     return { ...resumen, gruposAsignados };
   });
   revalidatePath('/', 'layout');
+  return r;
+}
+
+export async function importarConsumoAccion(): Promise<Resultado<ResumenConsumo>> {
+  // Consumo histórico del archivo de máximos y mínimos de la farmacia (jun-2025 a dic-2026)
+  const r = await accion('catalogo.importar', async (tx, a) => {
+    const d = (await import('@/data/reorden-consumo-2026-12-11.json')).default as unknown as ArchivoConsumo;
+    return importarConsumo(tx, a, d);
+  });
+  revalidatePath('/reabastecimiento');
+  revalidatePath('/configuracion');
   return r;
 }
 
