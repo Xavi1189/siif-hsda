@@ -23,7 +23,7 @@ export default async function LayoutSistema({ children }: { children: React.Reac
     { href: '/caducidades', texto: 'Caducidades', icono: 'caducidades', fase: 3, grupo: 'Control' },
     { href: '/controlados', texto: 'Controlados', icono: 'controlados', fase: 4, grupo: 'Control' },
     { href: '/cadena-fria', texto: 'Cadena fría', icono: 'cadena', fase: 4, grupo: 'Control' },
-    { href: '/reabastecimiento', texto: 'Reabastecimiento', icono: 'reabasto', fase: 4, grupo: 'Control' },
+    { href: '/reabastecimiento', texto: 'Reabastecimiento', icono: 'reabasto', grupo: 'Control' },
     { href: '/reportes', texto: 'Reportes', icono: 'reportes', fase: 5, grupo: 'Control' },
     ...(tienePermiso(u.rol, 'usuarios.administrar') || tienePermiso(u.rol, 'auditoria.ver')
       ? [{ href: '/usuarios', texto: tienePermiso(u.rol, 'usuarios.administrar') ? 'Usuarios' : 'Bitácora', icono: 'usuarios', grupo: 'Administración' } as ItemNav] : []),
